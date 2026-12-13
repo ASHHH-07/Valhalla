@@ -9,3 +9,4 @@ private/
 *.crt
 *.log
 test-results/
+.pio-local/
