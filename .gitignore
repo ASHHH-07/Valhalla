@@ -1,0 +1,11 @@
+.venv/
+.pio/
+.pio-core/
+.vscode/
+__pycache__/
+private/
+*.pem
+*.key
+*.crt
+*.log
+test-results/
