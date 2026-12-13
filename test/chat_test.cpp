@@ -11,7 +11,7 @@ bool equalBytes(const void *a,const void *b,size_t n){return !memcmp(a,b,n);}
 void randomHex(char *s,size_t n){static char b='a';memset(s,b++,n*2);s[n*2]=0;}
 
 std::string sent[5];
-bool transmit(Client &c,const char *p,size_t n){sent[c.fd].append(p,n);return true;}
+bool transmit(Client &c,const char *p,size_t n){sent[c.fd].append(p,n).append("\n");return true;}
 void disconnect(Client &c){c.serial=0;}
 bool got(int fd,const char *s){return sent[fd].find(s)!=std::string::npos;}
 void send(Client &c,std::string text){
@@ -28,8 +28,36 @@ void login(Client &c,const char *name,bool admin=false) {
   maintainChat();
   assert(attached(c) && got(c.fd,"welcome"));
 }
-int main(){
+// Synchronous test transport for Playwright. No listening socket or real credentials.
+int bridge() {
+  Client clients[5]={};
+  std::string line;
+  while (std::getline(std::cin,line)) {
+    int id=line.at(0)-'0';
+    assert(id>0 && id<5);
+    Client &c=clients[id];
+    c.fd=c.ip=c.serial=id;
+    send(c,line.substr(1));
+    if (busy) {
+      job.admin=!strcmp(job.password,"integration-admin");
+      job.ok=job.admin || !strcmp(job.password,"integration-guest");
+      finished=true;
+    }
+    maintainChat();
+    for(int i=1;i<5;i++) if(!sent[i].empty()){
+      size_t start=0, end;
+      while ((end=sent[i].find('\n',start))!=std::string::npos){
+        std::cout<<i<<sent[i].substr(start,end-start)<<"\n";
+        start=end+1;
+      }
+    }
+    std::cout<<"."<<std::endl;
+  }
+  return 0;
+}
+int main(int argc,char **argv){
   assert(startChat());
+  if (argc>1 && !strcmp(argv[1],"bridge")) return bridge();
   Client a{},b{},c{},d{};
   a.fd=a.ip=a.serial=1;b.fd=b.ip=b.serial=2;c.fd=c.ip=c.serial=3;d.fd=d.ip=d.serial=4;
   send(a,"{");
