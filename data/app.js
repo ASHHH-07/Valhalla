@@ -155,6 +155,7 @@ function receive(m){
     for (const key in unread) if(!keys.has(key)) delete unread[key];
     $('chat').hidden=false;
     $('welcome').hidden=true;
+    if(fresh) paint(document.querySelector('.vignette'),prefs.theme);
     $('admin').hidden=!m.admin;
     status();
     if(fresh || !keys.has(current)) select(keys.has(current)?current:'r1');
