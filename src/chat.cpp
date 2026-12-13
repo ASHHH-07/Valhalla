@@ -10,7 +10,7 @@ namespace {
 constexpr unsigned historySize=32, roomCount=5;
 struct Member {
   uint32_t id, expires, away, seq, window, sent, lastTyping, lastInvite;
-  Client *socket;
+  ChatConnection *socket;
   char token[49], user[17], name[25], status[49];
   int color;
   bool admin;
@@ -48,7 +48,7 @@ Member *member(uint32_t id) {
   if (id) for (auto &u:users) if (u.id==id) return &u;
   return nullptr;
 }
-Member *attached(Client &c) {
+Member *attached(ChatConnection &c) {
   for (auto &u:users) if (u.socket==&c) return &u;
   return nullptr;
 }
@@ -66,7 +66,7 @@ void event(const char *type) {
   out.clear();
   out["t"]=type;
 }
-void emitTo(Client &c) {
+void emitTo(ChatConnection &c) {
   if (!c.serial) return;
   size_t n=serializeJson(out,buffer,sizeof buffer);
   if (out.overflowed() || n>=sizeof buffer || !transmit(c,buffer,n)) disconnect(c);
@@ -74,7 +74,7 @@ void emitTo(Client &c) {
 void broadcast() {
   for (auto &u:users) if (u.socket) emitTo(*u.socket);
 }
-void note(Client &c,const char *message,const char *type="error") {
+void note(ChatConnection &c,const char *message,const char *type="error") {
   event(type);
   out["message"]=message;
   emitTo(c);
@@ -157,7 +157,7 @@ void drop(Member &u) {
   u={};
   changed=true;
 }
-void welcome(Member &u, Client &c) {
+void welcome(Member &u, ChatConnection &c) {
   if (u.socket && u.socket!=&c) {
     note(*u.socket,"Session moved to another connection.","ended");
     u.socket=nullptr;
@@ -236,8 +236,8 @@ bool allow(uint32_t ip) {
   *freeSlot={ip,now,1};
   return true;
 }
-Client *waiting;
-void schedule(Client &c,Task task,const char *code,const char *user,uint32_t actor=0) {
+ChatConnection *waiting;
+void schedule(ChatConnection &c,Task task,const char *code,const char *user,uint32_t actor=0) {
   if (busy) return note(c,"Verifying another request. Try again shortly.");
   if (!strong(code)) return note(c,"Use 16–63 printable ASCII characters without spaces.");
   job={};
@@ -252,7 +252,7 @@ void schedule(Client &c,Task task,const char *code,const char *user,uint32_t act
   uint8_t flag=1;
   xQueueSend(pending,&flag,0);
 }
-void complete(Client &c) {
+void complete(ChatConnection &c) {
   if (job.task!=Login) {
     auto actor=attached(c);
     if (!actor || !actor->admin || actor->id!=job.actor) return;
@@ -277,7 +277,7 @@ void complete(Client &c) {
   strcpy(slot->name,job.user);
   welcome(*slot,c);
 }
-void authenticate(Client &c,JsonObject d,const char *op) {
+void authenticate(ChatConnection &c,JsonObject d,const char *op) {
   if (busy && waiting==&c) return note(c,"Please wait for verification.");
   if (!strcmp(op,"resume")) {
     const char *token=d["token"];
@@ -331,7 +331,7 @@ void deliver(Member &u,JsonObject d,bool typing) {
   for (auto &p:users) if (p.socket && visible(m,p)) emitTo(*p.socket);
 }
 
-void invite(Client &c, Room &r) {
+void invite(ChatConnection &c, Room &r) {
   randomHex(r.code,16);
   event("invite");
   out["room"]=r.id;
@@ -430,7 +430,7 @@ bool startChat() {
   return pending && done && xTaskCreate(worker,"credentials",5120,nullptr,1,nullptr)==pdPASS;
 }
 
-void handleFrame(Client &c,char *data,size_t length) {
+void handleFrame(ChatConnection &c,char *data,size_t length) {
   uint32_t now=secondsUp();
   c.seen=now;
   if (now!=c.window) { c.window=now; c.frames=0; }
@@ -462,7 +462,7 @@ void handleFrame(Client &c,char *data,size_t length) {
   manage(*u,d,op);
 }
 
-void departed(Client &c) {
+void departed(ChatConnection &c) {
   if (waiting==&c) waiting=nullptr;
   if (auto u=attached(c)) {
     u->socket=nullptr;

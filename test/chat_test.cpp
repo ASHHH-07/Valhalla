@@ -11,15 +11,15 @@ bool equalBytes(const void *a,const void *b,size_t n){return !memcmp(a,b,n);}
 void randomHex(char *s,size_t n){static char b='a';memset(s,b++,n*2);s[n*2]=0;}
 
 std::string sent[5];
-bool transmit(Client &c,const char *p,size_t n){sent[c.fd].append(p,n).append("\n");return true;}
-void disconnect(Client &c){c.serial=0;}
+bool transmit(ChatConnection &c,const char *p,size_t n){sent[c.fd].append(p,n).append("\n");return true;}
+void disconnect(ChatConnection &c){c.serial=0;}
 bool got(int fd,const char *s){return sent[fd].find(s)!=std::string::npos;}
-void send(Client &c,std::string text){
+void send(ChatConnection &c,std::string text){
   for(auto &s:sent)s.clear();
   ++clockSeconds;
   handleFrame(c,&text[0],text.size());
 }
-void login(Client &c,const char *name,bool admin=false) {
+void login(ChatConnection &c,const char *name,bool admin=false) {
   send(c,std::string("{\"t\":\"login\",\"user\":\"")+name+"\",\"code\":\"abcdefghijklmnop\"}");
   assert(busy);
   job.ok=true;
@@ -30,12 +30,12 @@ void login(Client &c,const char *name,bool admin=false) {
 }
 // Synchronous test transport for Playwright. No listening socket or real credentials.
 int bridge() {
-  Client clients[5]={};
+  ChatConnection clients[5]={};
   std::string line;
   while (std::getline(std::cin,line)) {
     int id=line.at(0)-'0';
     assert(id>0 && id<5);
-    Client &c=clients[id];
+    ChatConnection &c=clients[id];
     c.fd=c.ip=c.serial=id;
     send(c,line.substr(1));
     if (busy) {
@@ -58,7 +58,7 @@ int bridge() {
 int main(int argc,char **argv){
   assert(startChat());
   if (argc>1 && !strcmp(argv[1],"bridge")) return bridge();
-  Client a{},b{},c{},d{};
+  ChatConnection a{},b{},c{},d{};
   a.fd=a.ip=a.serial=1;b.fd=b.ip=b.serial=2;c.fd=c.ip=c.serial=3;d.fd=d.ip=d.serial=4;
   send(a,"{");
   assert(got(1,"Invalid"));

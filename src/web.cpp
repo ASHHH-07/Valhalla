@@ -5,11 +5,11 @@
 #include <esp_https_server.h>
 
 static httpd_handle_t server;
-static Client clients[capacity+2];
+static ChatConnection clients[capacity+2];
 static uint32_t connectionId;
 static std::atomic<bool> queued{false};
 
-bool transmit(Client &client, const char *data, size_t size) {
+bool transmit(ChatConnection &client, const char *data, size_t size) {
   httpd_ws_frame_t frame{};
   frame.type=HTTPD_WS_TYPE_TEXT;
   frame.payload=(uint8_t*)data;
@@ -17,7 +17,7 @@ bool transmit(Client &client, const char *data, size_t size) {
   return httpd_ws_send_frame_async(server,client.fd,&frame)==ESP_OK;
 }
 
-void disconnect(Client &client) {
+void disconnect(ChatConnection &client) {
   if (client.serial) {
     httpd_sess_trigger_close(server,client.fd);
     client.serial=0;
@@ -25,7 +25,7 @@ void disconnect(Client &client) {
 }
 
 static void release(void *context) {
-  Client &c=*(Client*)context;
+  ChatConnection &c=*(ChatConnection*)context;
   departed(c);
   c={};
 }
@@ -63,7 +63,7 @@ static esp_err_t socketHandler(httpd_req_t *r) {
     }
     return ESP_FAIL;
   }
-  auto c=(Client*)r->sess_ctx;
+  auto c=(ChatConnection*)r->sess_ctx;
   if (!c || !c->serial) return ESP_FAIL;
   httpd_ws_frame_t frame{};
   uint8_t data[1025]={};

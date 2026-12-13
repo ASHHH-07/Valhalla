@@ -1,14 +1,14 @@
 #pragma once
 #include "device.h"
 
-struct Client {
+struct ChatConnection {
   int fd;
   uint32_t ip, serial, seen, opened, window;
   unsigned frames;
 };
-bool transmit(Client &client, const char *data, size_t size);
-void disconnect(Client &client);
+bool transmit(ChatConnection &client, const char *data, size_t size);
+void disconnect(ChatConnection &client);
 bool startChat();
-void handleFrame(Client &client, char *data, size_t length);
-void departed(Client &client);
+void handleFrame(ChatConnection &client, char *data, size_t length);
+void departed(ChatConnection &client);
 void maintainChat();
