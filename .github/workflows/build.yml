@@ -33,3 +33,17 @@ jobs:
       - name: Test chat dispatcher
         if: always()
         run: g++ -std=c++11 -Wall -Itest/host -Iinclude -I.pio/libdeps/esp32dev/ArduinoJson/src test/chat_test.cpp -o /tmp/chat_test && /tmp/chat_test
+      - name: Package the standard board images
+        run: |
+          mkdir valhalla
+          cp .pio/build/esp32dev/{bootloader,partitions,firmware,littlefs}.bin valhalla/
+          cd valhalla
+          echo "$GITHUB_SHA" > REVISION
+          sha256sum *.bin REVISION > SHA256SUMS
+          echo "::notice::Manifest $(sha256sum SHA256SUMS)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valhalla-esp32dev
+          path: valhalla/
+          if-no-files-found: error
+          retention-days: 7
