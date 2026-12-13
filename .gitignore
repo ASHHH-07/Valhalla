@@ -10,3 +10,4 @@ private/
 *.log
 test-results/
 .pio-local/
+chat_test.exe
