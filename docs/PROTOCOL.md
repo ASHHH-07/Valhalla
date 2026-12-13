@@ -17,7 +17,7 @@ Use a same-origin browser WebSocket at `/ws`. Each client frame is one unfragmen
 | stats | none | administrator stats |
 | kick | id | ends the targeted session |
 | clear | none | clear to all and ok |
-| password | kind of wifi, invite or admin, plus code | ok then restart |
+| password | kind of invite (6–63 characters) or admin (16–63), plus code | ok then restart |
 | restart | confirm set to true | ok then restart |
 | logout | none | ended |
 

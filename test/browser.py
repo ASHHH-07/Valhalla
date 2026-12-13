@@ -67,6 +67,10 @@ with sync_playwright() as p:
             page.keyboard.press("Escape")
         navigation("#admin")
         expect(find("#controls")).to_contain_text("free heap")
+        assert find("#controls select option").all_text_contents() == ["invite", "admin"]
+        expect(find("#controls")).to_contain_text("6–63 characters")
+        find("#controls select").select_option("admin")
+        expect(find("#controls")).to_contain_text("16–63 characters")
         find("#closeModal").click()
         find("#sim").click()
         expect(find("#chat .link")).to_have_text("Connecting…")

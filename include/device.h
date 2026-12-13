@@ -5,7 +5,7 @@
 
 constexpr char address[] = "192.168.4.1";
 constexpr char networkName[] = "Valhalla";
-constexpr char version[] = "1.0.0";
+constexpr char version[] = "1.1.0";
 #ifdef VALHALLA_TLS
 constexpr char origin[] = "https://192.168.4.1";
 constexpr int capacity = 2;
@@ -21,13 +21,16 @@ struct Secret {
   bool matches(const char *password) const;
 };
 struct Config {
-  char wifi[64];
   Secret invite, admin;
 };
 extern Config config;
 void loadConfig();
 bool saveConfig(const Config &next);
-bool strong(const char *s);
+inline bool validCode(const char *s, bool admin) {
+  if (!s || strlen(s)<(admin ? 16U : 6U) || strlen(s)>63) return false;
+  for (;*s;++s) if (*s<33 || *s>126) return false;
+  return true;
+}
 bool equalBytes(const void *a, const void *b, size_t length);
 void randomHex(char *result, size_t bytes);
 

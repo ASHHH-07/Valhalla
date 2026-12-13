@@ -456,8 +456,16 @@ function administration(m){
     button('Refresh',()=>send('stats')));
   model.users.filter(u=>u.id!==model.me).forEach(u=>controls.append(button('Revoke @'+u.user,()=>confirm('Sign this user out?') && send('kick',{id:u.id}))));
   m.rooms.forEach(r=>controls.append(button('Manage # '+r.name,()=>roomOptions(r))));
-  const kind=field('Change secret','invite',['invite','wifi','admin']);
-  const password=field('New secret · 16–63 characters','','password');
+  const kind=field('Change code','invite',['invite','admin']);
+  const password=field('New code','','password');
+  const hint=el('small');
+  kind.onchange=()=>{
+    password.value='';
+    password.minLength=kind.value==='admin'?16:6;
+    hint.textContent=password.minLength+'–63 characters, no spaces';
+  };
+  kind.onchange();
+  controls.append(hint);
   controls.append(button('Save and restart',()=>confirm('Restart and clear all sessions and messages?') &&
     send('password',{kind:kind.value,code:password.value})),
     button('Clear history',()=>confirm('Clear all message history?') && send('clear')),

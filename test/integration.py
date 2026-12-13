@@ -46,7 +46,7 @@ def open_client(name, admin=False):
         page.fill("#secret", "integration-wrong")
         page.click("#enter")
         expect(page.locator("#loginError")).to_contain_text("did not work")
-    page.fill("#secret", "integration-admin" if admin else "integration-guest")
+    page.fill("#secret", "integration-admin" if admin else "483926")
     page.click("#enter")
     expect(page.locator("#chat")).to_be_visible()
     return page

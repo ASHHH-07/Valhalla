@@ -10,21 +10,21 @@ import serial
 
 def provision(port):
     keys = {}
-    for key in ("wifi", "invite", "admin"):
+    for key, minimum in (("invite", 6), ("admin", 16)):
         while True:
             value = getpass(f"New {key} secret (Enter to generate): ")
             if not value:
-                value = secrets.token_urlsafe(20)
+                value = str(100000 + secrets.randbelow(900000)) if key == "invite" else secrets.token_urlsafe(20)
                 print(f"Save your {key} secret now: {value}")
             elif value != getpass("Repeat to confirm: "):
                 print("Entries differ.")
                 continue
-            if (16 <= len(value) <= 63 and all(33 <= ord(c) <= 126 for c in value)
+            if (minimum <= len(value) <= 63 and all(33 <= ord(c) <= 126 for c in value)
                     and value not in keys.values()):
                 keys[key] = value
                 break
-            print("Use different secrets with 16–63 printable ASCII characters, no spaces.")
-    input("Store all three securely. Press Enter to provision the connected board.")
+            print(f"Use different codes with {minimum}–63 printable ASCII characters, no spaces.")
+    input("Store both codes securely. Press Enter to provision the connected board.")
     with serial.Serial(port, 115200, timeout=1) as board:
         deadline = time.monotonic() + 30
         sent = False

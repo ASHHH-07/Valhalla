@@ -2,7 +2,7 @@
 
 A little network of our own. One ESP32 hosts a Wi-Fi access point, captive portal and browser chat. The board runs the HTTP server, WebSockets, credentials, permissions, room directory and in-memory message history. No external service, phone app or internet connection is required during use.
 
-The standard build is an **HTTP prototype for a trusted local network**. Use disposable generated credentials. The [trusted HTTPS build](SECURITY.md) requires a certificate and local root trust. Neither build provides end-to-end encryption.
+Valhalla uses **open Wi-Fi**. Anyone nearby can join the network. Chat requires a guest invitation or administrator code. The HTTP prototype transmits both codes and messages in cleartext. Use disposable credentials. The [trusted HTTPS build](SECURITY.md) requires a certificate and local root trust. Neither build provides end-to-end encryption.
 
 ## Try the interface on a computer
 
@@ -50,11 +50,10 @@ pio run -e esp32dev -t uploadfs --upload-port COM5
 python tools/setup.py COM5
 ```
 
-On a fresh configuration, the board waits for setup over USB. For each prompt, press Enter to generate a random secret and save the displayed value in a private password manager. Alternatively enter a unique 16–63 character secret using printable ASCII without spaces. Use three different secrets. The generator prints new values only on your local terminal. Avoid terminal recording and clear scrollback afterward.
+On first boot, including the first upgrade from password-protected Wi-Fi, the board waits for two new codes over USB. Press Enter to generate a six-digit guest invitation and a separate random admin code. Alternatively choose different codes with 6–63 characters for guests and 16–63 for admins. Use printable ASCII without spaces. Save both in a private password manager. The generator prints new values only on your local terminal. Avoid terminal recording and clear scrollback afterward.
 
 | Secret | Who needs it |
 | --- | --- |
-| Wi-Fi | Everyone joining the Valhalla access point |
 | Invite | Guests signing in on the welcome page |
 | Admin | The trusted operator, used in place of the guest code |
 
@@ -62,7 +61,7 @@ The setup script waits for a board prompt before sending secrets. Wait for confi
 
 ### 4. Join the network
 
-1. On your phone or computer, join **Valhalla** using the Wi-Fi password. Stay connected when the device reports no internet.
+1. Join **Valhalla** without a Wi-Fi password. If your device remembers the old secured network, forget it and reconnect. Stay connected when the device reports no internet.
 2. A supported captive portal may open automatically. Otherwise open [192.168.4.1](http://192.168.4.1/) in a regular browser. Use [HTTPS](https://192.168.4.1/) for a provisioned trusted build. Never dismiss a certificate warning.
 3. Choose a unique username of 2–16 ASCII letters, digits or underscores. Enter the guest invitation or the administrator secret. Select **Join Valhalla**.
 4. Start in General. Select a person for a direct conversation. Use **+** beside Rooms to create or join a room. Share the generated room code privately. The room code is distinct from the initial network invitation.

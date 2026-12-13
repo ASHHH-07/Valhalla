@@ -193,7 +193,7 @@ bool duration(int t) {
   return t==0 || t==30 || t==60 || t==300 || t==1800 || t==3600;
 }
 
-enum Task { Login, Wifi, Invite, Admin };
+enum Task { Login, Invite, Admin };
 struct Work {
   Config next;
   uint32_t serial,actor;
@@ -213,11 +213,8 @@ void worker(void *) {
     job.admin=cfg.admin.matches(job.password);
     if (job.task==Login) job.ok=guest || job.admin;
     else {
-      job.ok=!guest && !job.admin && strcmp(cfg.wifi,job.password);
-      if (job.ok) {
-        if (job.task==Wifi) strcpy(cfg.wifi,job.password);
-        else (job.task==Invite?cfg.invite:cfg.admin).set(job.password);
-      }
+      job.ok=!guest && !job.admin;
+      if (job.ok) (job.task==Invite?cfg.invite:cfg.admin).set(job.password);
     }
     mbedtls_platform_zeroize(job.password,sizeof job.password);
     xQueueSend(done,&flag,portMAX_DELAY);
@@ -239,7 +236,9 @@ bool allow(uint32_t ip) {
 ChatConnection *waiting;
 void schedule(ChatConnection &c,Task task,const char *code,const char *user,uint32_t actor=0) {
   if (busy) return note(c,"Verifying another request. Try again shortly.");
-  if (!strong(code)) return note(c,"Use 16–63 printable ASCII characters without spaces.");
+  if (!validCode(code,task==Admin)) return note(c,task==Admin ?
+    "Use 16–63 printable ASCII characters without spaces." :
+    "Use 6–63 printable ASCII characters without spaces.");
   job={};
   job.task=task;
   job.next=config;
@@ -411,7 +410,6 @@ void manage(Member &u,JsonObject d,const char *op) {
     broadcast();
   } else if (!strcmp(op,"restart") && d["confirm"]==true) restartAt=secondsUp()+1;
   else if (!strcmp(op,"password")) {
-    if (d["kind"]=="wifi") return schedule(c,Wifi,d["code"],"",u.id);
     if (d["kind"]=="admin") return schedule(c,Admin,d["code"],"",u.id);
     if (d["kind"]=="invite") return schedule(c,Invite,d["code"],"",u.id);
     return note(c,"Invalid secret type.");

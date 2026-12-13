@@ -23,12 +23,6 @@ void randomHex(char *out, size_t n) {
   *out = 0;
 }
 
-bool strong(const char *s) {
-  if (!s || strlen(s)<16 || strlen(s)>63) return false;
-  for (;*s;++s) if (*s<33 || *s>126) return false;
-  return true;
-}
-
 static bool derive(const char *s, const uint8_t *salt, uint8_t *out) {
   mbedtls_md_context_t ctx;
   mbedtls_md_init(&ctx);
@@ -53,7 +47,9 @@ bool Secret::matches(const char *s) const {
 bool saveConfig(const Config &next) {
   Preferences prefs;
   if (!prefs.begin("valhalla",false)) return false;
-  bool ok = prefs.putBytes("config1",&next,sizeof next)==sizeof next;
+  // Commit both verifiers before retiring the old Wi-Fi passphrase record.
+  bool ok = prefs.putBytes("config2",&next,sizeof next)==sizeof next;
+  if (ok && prefs.isKey("config1")) prefs.remove("config1");
   prefs.end();
   if (ok) config = next;
   return ok;
@@ -62,7 +58,7 @@ bool saveConfig(const Config &next) {
 void loadConfig() {
   Preferences prefs;
   if (prefs.begin("valhalla",true) &&
-      prefs.getBytes("config1",&config,sizeof config)==sizeof config) return;
+      prefs.getBytes("config2",&config,sizeof config)==sizeof config) return;
   prefs.end();
   Serial.setTimeout(3000);
   for (;;) {
@@ -73,10 +69,9 @@ void loadConfig() {
     size_t n = Serial.readBytesUntil('\n',line,sizeof(line)-1);
     StaticJsonDocument<384> d;
     if (deserializeJson(d,line,n)) continue;
-    const char *w=d["wifi"], *a=d["admin"], *g=d["invite"];
-    if (!strong(w)||!strong(a)||!strong(g)||!strcmp(w,a)||!strcmp(w,g)||!strcmp(a,g)) continue;
+    const char *a=d["admin"], *g=d["invite"];
+    if (!validCode(a,true)||!validCode(g,false)||!strcmp(a,g)) continue;
     Config fresh{};
-    strcpy(fresh.wifi,w);
     fresh.admin.set(a);
     fresh.invite.set(g);
     mbedtls_platform_zeroize(line,sizeof line);

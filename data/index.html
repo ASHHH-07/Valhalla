@@ -33,14 +33,14 @@
 <p class="sub">Sign in to chat on Valhalla.</p>
 <label for="username">Username</label>
 <div class="input"><svg><use href="#person"/></svg><input id="username" placeholder="Choose a username" required autocomplete="username" maxlength="16" pattern="[A-Za-z0-9_]{2,16}" title="2–16 letters, numbers or underscores" autocapitalize="off" spellcheck="false"></div>
-<label for="secret">Invitation code</label>
+<label for="secret">Invitation or admin code</label>
 <div class="input"><svg><use href="#key"/></svg><input id="secret" placeholder="Enter your code" required maxlength="63" type="password" autocomplete="off"><button type="button" aria-label="Show code" id="reveal"><svg><use href="#eye"/></svg></button></div>
 <p role="alert" id="loginError"></p>
 <button id="enter" disabled class="primary">Join Valhalla <svg><use href="#arrow"/></svg></button>
 <small class="local"><svg><use href="#wifi"/></svg>Local Wi-Fi only · No internet needed</small>
 </form>
 </section>
-<footer><span id="privacy">Local HTTP prototype · Messages are not encrypted in transit or end to end.</span><span>Powered by ESP32</span></footer>
+<footer><span id="privacy">Open Wi-Fi · HTTP sends codes and messages without encryption.</span><span>Powered by ESP32</span></footer>
 </main>
 <section id="chat" hidden>
 <button id="scrim" hidden aria-label="Close navigation"></button>

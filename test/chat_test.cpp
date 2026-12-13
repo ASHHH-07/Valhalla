@@ -3,7 +3,6 @@
 #include <string>
 #include <iostream>
 Config config;
-bool strong(const char *s){return s && strlen(s)>=16 && strlen(s)<=63;}
 bool Secret::matches(const char*)const{return false;}
 void Secret::set(const char*){}
 bool saveConfig(const Config&){return true;}
@@ -40,7 +39,7 @@ int bridge() {
     send(c,line.substr(1));
     if (busy) {
       job.admin=!strcmp(job.password,"integration-admin");
-      job.ok=job.admin || !strcmp(job.password,"integration-guest");
+      job.ok=job.admin || !strcmp(job.password,"483926");
       finished=true;
     }
     maintainChat();
@@ -67,6 +66,12 @@ int main(int argc,char **argv){
   send(a,R"({"t":"stats"})");
   assert(got(1,"Sign in"));
   login(a,"Ada",true);login(b,"Bob");login(c,"Cat");
+  assert(validCode("483926",false) && !validCode("483926",true));
+  assert(!validCode("12345",false) && !validCode("123 56",false));
+  send(a,R"({"t":"password","kind":"wifi","code":"abcdefghijklmnop"})");
+  assert(!busy && got(1,"Invalid"));
+  send(a,R"({"t":"password","kind":"admin","code":"483926"})");
+  assert(!busy && got(1,"16"));
   send(b,R"({"t":"clear"})");
   assert(got(2,"Administrator"));
   send(a,R"({"t":"stats"})");
