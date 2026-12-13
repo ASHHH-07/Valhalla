@@ -14,7 +14,22 @@ Run commands from the repository root. Use a disposable network and test credent
 
 The filesystem image size is the partition capacity including unused blocks. The four public assets after the sidebar artwork update total 41,593 bytes on the development checkout. Certificates are separate. No working-set or runtime heap measurements have been made.
 
-On Windows, the USB mock, MinGW C++ dispatcher suite, and Playwright integration with three Chrome clients passed. The simulator passed at 320×640, 390×844, 810×850 and 1440×900, including after the artwork update. These are emulated browser viewports. The radio, physical devices, on-board password checks, captive discovery and certificate trust remain unverified.
+On Windows, the USB mock, MinGW C++ dispatcher suite, and Playwright integration with three Chrome clients passed. The simulator passed at 320×640, 390×844, 810×850 and 1440×900, including after the artwork update. These are emulated browser viewports.
+
+### Physical USB checks · 13 December 2026
+
+An ESP32-D0WD-V3 revision 3 with 4 MB flash was identified over a CH340 adapter. The complete original flash was backed up and verified against the device. The HTTP images came from [GitHub Actions run 49139653249](https://github.com/ASHHH-07/Valhalla/actions/runs/49139653249), commit `d2d0e63`. The archive, manifest, revision and individual file hashes were checked before programming with Espressif esptool v3.3 at 460800 baud.
+
+| Region | Offset | Bytes | Independent flash verification |
+| --- | --- | ---: | --- |
+| Bootloader | 0x1000 | 17,536 | Matched |
+| Partitions | 0x8000 | 3,072 | Matched |
+| Application | 0x10000 | 824,160 | Matched |
+| LittleFS | 0x300000 | 1,048,576 | Matched |
+
+The board requested USB setup, confirmed configuration and reported `Valhalla ready`. After a hardware reset it reached the ready state again without another setup prompt. No serial fault or reset appeared during the next 15 seconds. This checks persistence and the startup paths for LittleFS, the AP, DNS and HTTP/WebSockets. It does not establish over-the-air connectivity.
+
+Wi-Fi association, captive discovery, browser access, live authentication, messaging, TLS and long-duration load tests on the physical device remain unverified.
 
 ## Automated
 

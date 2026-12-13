@@ -16,7 +16,7 @@ Open [the simulator](http://127.0.0.1:8080/). Choose a username and any dummy co
 
 ## Set up a board
 
-Use a standard ESP32-WROOM-32 development board with 4 MB flash, a USB data cable and a computer. No PSRAM is required by design. Other ESP32 families may need a different platform, partition table or pin settings. No physical board validation is implied. Uploading replaces the existing application and filesystem. Back up anything you need first.
+Use a standard ESP32-WROOM-32 development board with 4 MB flash, a USB data cable and a computer. No PSRAM is required by design. Other ESP32 families may need a different platform, partition table or pin settings. See the [physical USB test results](docs/TESTING.md) for the tested chip and remaining checks. Uploading replaces the existing application and filesystem. Back up anything you need first.
 
 ### 1. Install the tools
 
