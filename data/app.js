@@ -275,7 +275,7 @@ function sidebar(){
       return b;
     }));
   };
-  list('rooms',model.rooms,'r',(b,r)=>b.textContent='#  '+r.name);
+  list('rooms',model.rooms,'r',(b,r)=>b.append(el('span','#','hash'),r.name));
   list('people',model.users.filter(u=>u.id!==model.me),'u',identity);
   const total=Object.values(unread).reduce((a,b)=>a+b,0);
   $('openNav').classList.toggle('badge',!!total);
